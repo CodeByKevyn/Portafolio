@@ -1,6 +1,8 @@
 const loader = document.querySelector("#page-loader");
 const sections = Array.from(document.querySelectorAll("main section[id]"));
 const navLinks = Array.from(document.querySelectorAll('body > header nav a[href^="#"]:not(.brand)'));
+const navToggle = document.querySelector(".nav-toggle");
+const primaryNavigation = document.querySelector("#primary-navigation");
 const revealTargets = Array.from(document.querySelectorAll(
   "#inicio > .hero-copy, #inicio > .hero-art, " +
   "#proyectos > .eyebrow, #proyectos > h2, #proyectos > article, " +
@@ -17,6 +19,46 @@ const experienceTimelineProgress = document.querySelector(".experience-timeline-
 const startedAt = performance.now();
 let loaderDismissalScheduled = false;
 let experienceTimelineUpdateScheduled = false;
+
+if (navToggle instanceof HTMLButtonElement && primaryNavigation instanceof HTMLElement) {
+  const headerNavigation = navToggle.closest("nav");
+
+  function closeMobileNavigation() {
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Abrir menú de navegación");
+    primaryNavigation.classList.remove("is-open");
+  }
+
+  navToggle.addEventListener("click", () => {
+    const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
+    navToggle.setAttribute("aria-expanded", String(!isExpanded));
+    navToggle.setAttribute("aria-label", isExpanded ? "Abrir menú de navegación" : "Cerrar menú de navegación");
+    primaryNavigation.classList.toggle("is-open", !isExpanded);
+  });
+
+  primaryNavigation.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMobileNavigation);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Node && headerNavigation && !headerNavigation.contains(event.target)) {
+      closeMobileNavigation();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+      closeMobileNavigation();
+      navToggle.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 760) {
+      closeMobileNavigation();
+    }
+  });
+}
 
 function updateExperienceTimelineProgress() {
   if (!(experienceTimeline instanceof HTMLElement) || !(experienceTimelineProgress instanceof HTMLElement)) {

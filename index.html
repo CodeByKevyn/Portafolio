@@ -8,30 +8,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="./assets/cv/logokevyn.png">
     <link rel="stylesheet" href="./css/styles.css">
     <script defer src="./js/main.js"></script>
 </head>
 <body>
-    <svg class="svg-definitions" aria-hidden="true" focusable="false">
-        <symbol id="kevyn-mark" viewBox="0 0 64 64">
-            <defs>
-                <linearGradient id="kevyn-mark-gradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#7ce4d3" />
-                    <stop offset=".52" stop-color="#9ab8ff" />
-                    <stop offset="1" stop-color="#c1a8ff" />
-                </linearGradient>
-            </defs>
-            <path d="M32 4 55 17v30L32 60 9 47V17L32 4Z" fill="#11141c" stroke="url(#kevyn-mark-gradient)" stroke-width="2.2" stroke-linejoin="round" />
-            <path d="M19 18v28m0-14 17-14M19 32l17 14" fill="none" stroke="#f5f5f7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M40 18v28h4c8 0 12-6 12-14s-4-14-12-14h-4Z" fill="none" stroke="url(#kevyn-mark-gradient)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M51 9v7m-3.5-3.5h7" fill="none" stroke="#7ce4d3" stroke-width="1.8" stroke-linecap="round" />
-        </symbol>
-    </svg>
-
     <div class="page-loader" id="page-loader" role="status" aria-live="polite">
         <div class="loader-content">
             <div class="loader-orbit" aria-hidden="true">
-                <svg class="loader-logo" viewBox="0 0 64 64"><use href="#kevyn-mark"></use></svg>
+                <img class="loader-logo" src="./assets/cv/logokevyn.png" alt="">
                 <i class="loader-star loader-star-one"></i>
                 <i class="loader-star loader-star-two"></i>
             </div>
@@ -45,14 +30,21 @@
     <header>
         <nav aria-label="Navegación principal">
             <a class="brand" href="#inicio" aria-label="Kevyn Patiño, inicio">
-                <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#kevyn-mark"></use></svg>
+                <img class="brand-mark" src="./assets/cv/logokevyn.png" alt="">
             </a>
-            <a href="#inicio" aria-current="location">Inicio</a>
-            <a href="#proyectos">Proyectos</a>
-            <a href="#sobre-mi">Sobre mí</a>
-            <a href="#experiencia">Experiencia</a>
-            <a href="#habilidades">Habilidades</a>
-            <a href="#contacto">Contacto</a>
+            <button class="nav-toggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="primary-navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links" id="primary-navigation">
+                <a href="#inicio" aria-current="location">Inicio</a>
+                <a href="#proyectos">Proyectos</a>
+                <a href="#sobre-mi">Sobre mí</a>
+                <a href="#experiencia">Experiencia</a>
+                <a href="#habilidades">Habilidades</a>
+                <a href="#contacto">Contacto</a>
+            </div>
         </nav>
     </header>
 
@@ -72,9 +64,18 @@
                 <h2>Desarrollador Full Stack</h2>
                 <p class="location">Medellín, Colombia</p>
                 <p>Especializado en la automatización de procesos, desarrollo web end-to-end e integración de APIs REST optimizadas y seguras.</p>
+                <p>Me gusta colaborar en equipo, comunicar ideas con claridad y cuidar cada detalle. Disfruto aprender, escuchar distintas perspectivas y convertirlas en soluciones útiles y confiables.</p>
                 
                 <div class="hero-actions">
-                    <a class="button button-primary" href="./assets/cv/cv-kevyn.pdf" download>Descargar CV</a>
+                    <a class="button button-primary" href="./assets/cv/cv-kevyn.pdf" download>
+                        <svg class="download-galaxy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-32 12 12)" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".58" />
+                            <path d="M12 3.3v9.4m-3.4-3.4 3.4 3.4 3.4-3.4M5 15.6v3.1h14v-3.1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="4.2" cy="7.1" r="1" fill="currentColor" />
+                            <circle cx="19.3" cy="15.4" r=".75" fill="currentColor" />
+                        </svg>
+                        <span>Descargar CV</span>
+                    </a>
                 </div>
             </div>
             <div class="hero-art">
@@ -156,7 +157,7 @@
                     <aside class="profile-card" aria-label="Perfil de Kevyn">
                         <div class="profile-card-top">
                             <div class="profile-avatar" aria-hidden="true">
-                                <svg viewBox="0 0 64 64"><use href="#kevyn-mark"></use></svg>
+                                <img src="./assets/cv/logokevyn.png" alt="">
                             </div>
                             <span class="availability"><i></i> Disponible</span>
                         </div>
@@ -345,7 +346,7 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <a class="footer-brand" href="#inicio" aria-label="Kevyn Patiño, volver al inicio">
-                <svg class="footer-monogram" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#kevyn-mark"></use></svg>
+                <img class="footer-monogram" src="./assets/cv/logokevyn.png" alt="">
                 <span class="footer-brand-copy">
                     <strong>Kevyn Patiño</strong>
                     <small>Desarrollador Full Stack</small>

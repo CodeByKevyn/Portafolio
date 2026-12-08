@@ -22,13 +22,6 @@
   padding: 0;
 }
 
-.svg-definitions {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
@@ -170,6 +163,46 @@ body > header nav a {
   letter-spacing: -0.015em;
 }
 
+body > header nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  place-content: center;
+  gap: 5px;
+  border: 1px solid rgba(235, 238, 245, 0.16);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.nav-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
 nav a:hover {
   color: var(--accent-cyan);
   background: rgba(124, 228, 211, 0.09);
@@ -202,6 +235,8 @@ nav .brand {
   display: block;
   width: 31px;
   height: 31px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 body > header nav .brand {
@@ -403,6 +438,22 @@ section > h2::after {
 
 .button-primary:hover {
   background: #d9dae0;
+}
+
+.hero-actions .button-primary {
+  gap: 9px;
+}
+
+.download-galaxy-icon {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  overflow: visible;
+  transition: transform 180ms ease;
+}
+
+.hero-actions .button-primary:hover .download-galaxy-icon {
+  transform: translateY(1px) scale(1.05);
 }
 
 .button-secondary {
@@ -979,9 +1030,11 @@ article p {
   font-weight: 700;
 }
 
-.profile-avatar svg {
+.profile-avatar img {
   width: 46px;
   height: 46px;
+  border-radius: 13px;
+  object-fit: cover;
 }
 
 .availability {
@@ -1422,18 +1475,13 @@ article p {
 }
 
 .footer-monogram {
-  display: grid;
+  display: block;
   width: 42px;
   height: 42px;
-  place-items: center;
   border: 1px solid rgba(124, 228, 211, 0.42);
   border-radius: 13px;
   background: linear-gradient(135deg, rgba(124, 228, 211, 0.15), rgba(154, 184, 255, 0.15), rgba(193, 168, 255, 0.17));
-  color: var(--text);
-  font-family: "Sora", var(--font);
-  font-size: 0.78rem;
-  font-weight: 750;
-  padding: 2px;
+  object-fit: cover;
 }
 
 .footer-brand-copy {
@@ -1609,6 +1657,8 @@ html.has-reveal .reveal.is-visible {
 .loader-logo {
   width: 48px;
   height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 @keyframes type-cursor-blink {
@@ -1695,31 +1745,16 @@ html.has-reveal .reveal.is-visible {
 
   body > header {
     top: 10px;
-    max-width: 96%;
-  }
-
-  nav {
-    justify-content: flex-start;
-    gap: 3px;
-    padding: 8px 12px;
+    width: calc(100% - 24px);
+    max-width: 430px;
   }
 
   body > header nav {
-    gap: 2px;
+    width: 100%;
+    justify-content: space-between;
+    overflow: visible;
     padding: 7px 9px;
-  }
-
-  nav a {
-    font-size: 0.8rem;
-  }
-
-  body > header nav a {
-    padding: 9px 12px;
-    font-size: 0.88rem;
-  }
-
-  nav a:not(.brand) {
-    flex: 0 0 auto;
+    border-radius: 20px;
   }
 
   nav .brand {
@@ -1737,6 +1772,29 @@ html.has-reveal .reveal.is-visible {
   body > header nav .brand-mark {
     width: 31px;
     height: 31px;
+  }
+
+  body > header nav .nav-toggle {
+    display: grid;
+  }
+
+  body > header nav .nav-links {
+    display: none;
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-top: 8px;
+  }
+
+  body > header nav .nav-links.is-open {
+    display: flex;
+  }
+
+  body > header nav .nav-links a {
+    width: 100%;
+    padding: 11px 14px;
+    text-align: left;
   }
 
   main {
