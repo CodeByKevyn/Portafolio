@@ -1,8 +1,87 @@
 const loader = document.querySelector("#page-loader");
 const sections = Array.from(document.querySelectorAll("main section[id]"));
-const navLinks = Array.from(document.querySelectorAll('nav a[href^="#"]:not(.brand)'));
+const navLinks = Array.from(document.querySelectorAll('body > header nav a[href^="#"]:not(.brand)'));
+const revealTargets = Array.from(document.querySelectorAll(
+  "#inicio > .hero-copy, #inicio > .hero-art, " +
+  "#proyectos > .eyebrow, #proyectos > h2, #proyectos > article, " +
+  "#sobre-mi .about-copy, #sobre-mi .profile-card, #sobre-mi .strength-group, " +
+  "#experiencia > h2, #experiencia .timeline-item, " +
+  "#habilidades > .eyebrow, #habilidades > h2, #habilidades > .stack-intro, #habilidades .stack-group, " +
+  "#contacto > *"
+));
+const contactForm = document.querySelector(".contact-form");
+const contactFormStatus = document.querySelector("#contact-form-status");
+const typedName = document.querySelector("#typed-name");
+const experienceTimeline = document.querySelector(".experience-timeline");
+const experienceTimelineProgress = document.querySelector(".experience-timeline-progress");
 const startedAt = performance.now();
 let loaderDismissalScheduled = false;
+let experienceTimelineUpdateScheduled = false;
+
+function updateExperienceTimelineProgress() {
+  if (!(experienceTimeline instanceof HTMLElement) || !(experienceTimelineProgress instanceof HTMLElement)) {
+    return;
+  }
+
+  const timelineBounds = experienceTimeline.getBoundingClientRect();
+  const lineStart = 31;
+  const lineLength = Math.max(0, timelineBounds.height - lineStart * 2);
+  const scrollMarker = window.innerHeight * 0.35;
+  const progress = Math.max(0, Math.min(lineLength, scrollMarker - timelineBounds.top - lineStart));
+
+  experienceTimelineProgress.style.height = `${progress}px`;
+}
+
+function scheduleExperienceTimelineUpdate() {
+  if (experienceTimelineUpdateScheduled) {
+    return;
+  }
+
+  experienceTimelineUpdateScheduled = true;
+  window.requestAnimationFrame(() => {
+    experienceTimelineUpdateScheduled = false;
+    updateExperienceTimelineProgress();
+  });
+}
+
+if (experienceTimeline instanceof HTMLElement && experienceTimelineProgress instanceof HTMLElement) {
+  updateExperienceTimelineProgress();
+  window.addEventListener("scroll", scheduleExperienceTimelineUpdate, { passive: true });
+  window.addEventListener("resize", scheduleExperienceTimelineUpdate);
+  window.addEventListener("load", scheduleExperienceTimelineUpdate, { once: true });
+}
+
+if (typedName instanceof HTMLElement) {
+  const name = "Kevyn";
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (prefersReducedMotion.matches) {
+    typedName.textContent = name;
+  } else {
+    let characterCount = 0;
+    let isDeleting = false;
+
+    typedName.textContent = "";
+
+    function animateName() {
+      characterCount += isDeleting ? -1 : 1;
+      typedName.textContent = name.slice(0, characterCount);
+
+      let delay = isDeleting ? 95 : 175;
+      if (characterCount === name.length) {
+        isDeleting = true;
+        delay = 1400;
+      } else if (characterCount === 0) {
+        isDeleting = false;
+        delay = 450;
+      }
+
+      window.setTimeout(animateName, delay);
+    }
+
+    window.setTimeout(animateName, 400);
+  }
+}
 
 function setActiveLink(sectionId) {
   navLinks.forEach((link) => {
@@ -31,6 +110,49 @@ function dismissLoader() {
   }, remainingTime);
 }
 
+if (contactForm instanceof HTMLFormElement && contactFormStatus instanceof HTMLElement) {
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
+      return;
+    }
+
+    submitButton.disabled = true;
+    contactForm.setAttribute("aria-busy", "true");
+    contactFormStatus.hidden = false;
+    contactFormStatus.className = "form-status is-pending";
+    contactFormStatus.textContent = "Enviando tu mensaje a Formspree...";
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: contactForm.method,
+        body: new FormData(contactForm),
+        headers: { Accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        console.error(`Formspree rejected the submission with HTTP ${response.status}.`);
+        contactFormStatus.className = "form-status is-error";
+        contactFormStatus.textContent = `no se pudo enviar tu mensaje (error ${response.status}). Tus datos siguen aquí; puedes intentarlo de nuevo.`;
+        return;
+      }
+
+      contactForm.reset();
+      contactFormStatus.className = "form-status is-success";
+      contactFormStatus.textContent = "¡Mensaje enviado!  Se recibió correctamente. Gracias por escribirme.";
+    } catch (error) {
+      console.error("Could not send the contact form to Formspree.", error);
+      contactFormStatus.className = "form-status is-error";
+      contactFormStatus.textContent = "No se pudo conectar con el Servidor. Verifica tu conexión e inténtalo de nuevo; tus datos siguen aquí.";
+    } finally {
+      contactForm.setAttribute("aria-busy", "false");
+      submitButton.disabled = false;
+    }
+  });
+}
+
 setActiveLink("inicio");
 window.addEventListener("load", dismissLoader, { once: true });
 window.setTimeout(dismissLoader, 3200);
@@ -49,7 +171,7 @@ if ("IntersectionObserver" in window) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: 0.06, rootMargin: "0px 0px -8% 0px" });
 
   const activeSectionObserver = new IntersectionObserver((entries) => {
     const visibleSections = entries
@@ -61,9 +183,17 @@ if ("IntersectionObserver" in window) {
     }
   }, { threshold: 0, rootMargin: "-34% 0px -56% 0px" });
 
+  const revealOrderBySection = new Map();
+  revealTargets.forEach((target) => {
+    const section = target.closest("section");
+    const revealOrder = revealOrderBySection.get(section) || 0;
+    revealOrderBySection.set(section, revealOrder + 1);
+    target.style.setProperty("--reveal-delay", `${Math.min(revealOrder * 100, 300)}ms`);
+    target.classList.add("reveal");
+    revealObserver.observe(target);
+  });
+
   sections.forEach((section) => {
-    section.classList.add("reveal");
-    revealObserver.observe(section);
     activeSectionObserver.observe(section);
   });
 } else {
