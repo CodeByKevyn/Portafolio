@@ -3,6 +3,13 @@ const sections = Array.from(document.querySelectorAll("main section[id]"));
 const navLinks = Array.from(document.querySelectorAll('body > header nav a[href^="#"]:not(.brand)'));
 const navToggle = document.querySelector(".nav-toggle");
 const primaryNavigation = document.querySelector("#primary-navigation");
+const projectGalleries = Array.from(document.querySelectorAll(".project-gallery"));
+const projectLightbox = document.querySelector("#project-image-lightbox");
+const projectLightboxImage = document.querySelector("#project-lightbox-image");
+const projectLightboxCaption = document.querySelector("#project-lightbox-caption");
+const projectLightboxClose = document.querySelector(".lightbox-close");
+const projectLightboxPrevious = document.querySelector(".lightbox-previous");
+const projectLightboxNext = document.querySelector(".lightbox-next");
 const revealTargets = Array.from(document.querySelectorAll(
   "#inicio > .hero-copy, #inicio > .hero-art, " +
   "#proyectos > .eyebrow, #proyectos > h2, #proyectos > article, " +
@@ -19,6 +26,72 @@ const experienceTimelineProgress = document.querySelector(".experience-timeline-
 const startedAt = performance.now();
 let loaderDismissalScheduled = false;
 let experienceTimelineUpdateScheduled = false;
+
+if (
+  projectLightbox instanceof HTMLDialogElement &&
+  projectLightboxImage instanceof HTMLImageElement &&
+  projectLightboxCaption instanceof HTMLElement &&
+  projectLightboxClose instanceof HTMLButtonElement &&
+  projectLightboxPrevious instanceof HTMLButtonElement &&
+  projectLightboxNext instanceof HTMLButtonElement &&
+  projectGalleries.length > 0
+) {
+  let activeProjectImageIndex = 0;
+  let activeProjectGalleryLinks = [];
+
+  function showProjectImage(index) {
+    activeProjectImageIndex = (index + activeProjectGalleryLinks.length) % activeProjectGalleryLinks.length;
+    const link = activeProjectGalleryLinks[activeProjectImageIndex];
+    const image = link.querySelector("img");
+    const caption = link.querySelector("span");
+
+    if (!(image instanceof HTMLImageElement) || !(caption instanceof HTMLElement)) {
+      throw new Error("Project gallery items must include an image and a caption.");
+    }
+
+    projectLightboxImage.src = link.href;
+    projectLightboxImage.alt = image.alt;
+    projectLightboxCaption.textContent = caption.textContent.trim();
+  }
+
+  projectGalleries.forEach((gallery) => {
+    const galleryLinks = Array.from(gallery.querySelectorAll("a"));
+
+    galleryLinks.forEach((link, index) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        activeProjectGalleryLinks = galleryLinks;
+        showProjectImage(index);
+        projectLightbox.showModal();
+      });
+    });
+  });
+
+  projectLightboxClose.addEventListener("click", () => projectLightbox.close());
+  projectLightboxPrevious.addEventListener("click", () => {
+    showProjectImage(activeProjectImageIndex - 1);
+  });
+  projectLightboxNext.addEventListener("click", () => {
+    showProjectImage(activeProjectImageIndex + 1);
+  });
+  projectLightbox.addEventListener("click", (event) => {
+    if (event.target === projectLightbox) {
+      projectLightbox.close();
+    }
+  });
+  projectLightbox.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      projectLightbox.close();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showProjectImage(activeProjectImageIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showProjectImage(activeProjectImageIndex + 1);
+    }
+  });
+}
 
 if (navToggle instanceof HTMLButtonElement && primaryNavigation instanceof HTMLElement) {
   const headerNavigation = navToggle.closest("nav");
