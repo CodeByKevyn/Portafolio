@@ -1752,6 +1752,7 @@ html.has-reveal .reveal.is-visible {
   body > header nav {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
     overflow: visible;
     padding: 7px 9px;
     border-radius: 20px;
@@ -1780,7 +1781,9 @@ html.has-reveal .reveal.is-visible {
 
   body > header nav .nav-links {
     display: none;
-    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 100%;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
